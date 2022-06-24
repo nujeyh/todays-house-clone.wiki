@@ -106,6 +106,24 @@ export const addPostDB = (id, formData) => {
 };
 
 ...
+
+// reducer
+
+...
+
+    [CURRENT_PAGE]: (state, { payload }) =>
+      produce(state, (draft) => {
+        draft.currentPage = payload.page;
+      }),
+
+...
+
+    [RESET]: (state) =>
+      produce(state, (draft) => {
+        draft.postList = initialState.postList;
+      }),
+
+...
 ```
 
 ```javascript
