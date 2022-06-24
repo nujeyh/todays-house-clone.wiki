@@ -136,3 +136,7 @@ dispatch(addPostDB(id, formData)).then(() => navigate("/"));
 
 ...
 ```
+
+## 게시글 작성, 수정
+
+## 게시글 삭제
