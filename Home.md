@@ -46,6 +46,7 @@
 // src/redux/modules/post.js
 // redux middleware
 ...
+
 export const getPostPageDB = (page) => {
   return async function (dispatch) {
     try {
@@ -58,16 +59,61 @@ export const getPostPageDB = (page) => {
     }
   };
 };
+
 ...
+
 // reducer
+
 ...
+
 [GET_POST_LIST]: (state, { payload }) =>
   produce(state, (draft) => {
     if (state.postList.length === 1) draft.postList = payload.postList;
     else draft.postList = [...draft.postList, ...payload.postList];
   }),
+
 ...
 ```
 - totalPage 값 저장
 - 첫번째 페이지인 경우 initialState 대체
 - 두번째 페이지부터 배열 더해줌 (기존 데이터 + 새로 불러온 데이터)
+
+#### 게시물 생성, 수정, 삭제하는 경우
+- 게시물 생성, 수정, 삭제 시 메인페이지로 이동
+- 첫번째 페이지부터 다시 불러오도록 설정 (오늘의집과 동일)
+
+```javascript
+// src/redux/modules/post.js
+// redux middleware
+...
+
+export const addPostDB = (id, formData) => {
+  return async function (dispatch) {
+    try {
+      if (id) {
+        await apis.editPost(id, formData);
+      } else {
+        await apis.addPost(formData);
+      }
+      dispatch(currentPage(1));
+      dispatch(reset());
+      dispatch(getPostPageDB(0));
+    } catch (error) {
+      window.alert("게시물 등록 중에 오류가 발생했습니다.");
+      console.log(error);
+    }
+  };
+};
+
+...
+```
+
+```javascript
+// src/pages/PostNewEdit.js
+
+...
+
+dispatch(addPostDB(id, formData)).then(() => navigate("/"));
+
+...
+```
