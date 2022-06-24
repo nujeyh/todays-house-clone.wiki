@@ -19,29 +19,30 @@
 
   useEffect(() => {
     setIsLoading(true);
+
+    // totalPage 이하인 경우에만 해당 page GET 요청
     if (page <= _totalPage) dispatch(getPostPageDB(page));
+
+    // currentPage를 redux에 저장   
+    //   => 페이지 이동 후 메인으로 돌아와도 이전 데이터부터 이어서 스크롤 가능
     dispatch(currentPage(page + 1));
     setIsLoading(false);
-  }, [page]);
+  }, [page]); // page 값이 변하면 useEffect 안의 함수 실행
 
   useEffect(() => {
     if (inView && !isLoading) {
+      // inView 가 true이고, 로딩 중이 아닌 경우 page 1씩 증가
       setPage((prev) => prev + 1);
     }
   }, [inView, isLoading]);
 
 ...
 
+// 페이지 하단의 inViewRef element가 보이는 경우 inView 값이 true로 변함
 <div ref={inViewRef}></div>
 
 ...
 ```
-1. 페이지 하단의 inViewRef element가 보이는 경우 inView 값이 true로 변함
-1. inView 가 true이고, 로딩 중이 아닌 경우 page 1씩 증가
-1. page 값이 변하면 useEffect 안의 함수 실행
-1. totalPage 이하인 경우에만 해당 page GET 요청
-1. currentPage를 redux에 저장   
-    => 페이지 이동했다 메인으로 돌아와도 이전 데이터부터 이어서 스크롤 가능
 
 ```javascript
 // src/redux/modules/post.js
@@ -52,7 +53,7 @@ export const getPostPageDB = (page) => {
   return async function (dispatch) {
     try {
       const response = await apis.loadPage(page);
-      dispatch(totalPage(response.data.totalPages));
+      dispatch(totalPage(response.data.totalPages)); // totalPage 값 저장
       dispatch(getPostList(response.data));
     } catch (error) {
       alert("게시물을 불러오는 중에 오류가 발생했습니다.");
@@ -69,15 +70,16 @@ export const getPostPageDB = (page) => {
 
 [GET_POST_LIST]: (state, { payload }) =>
   produce(state, (draft) => {
+
+    // 첫번째 페이지인 경우 initialState 대체
     if (state.postList.length === 1) draft.postList = payload.postList;
+
+    // 두번째 페이지부터 배열 더해줌 (기존 데이터 + 새로 불러온 데이터)
     else draft.postList = [...draft.postList, ...payload.postList];
   }),
 
 ...
 ```
-- totalPage 값 저장
-- 첫번째 페이지인 경우 initialState 대체
-- 두번째 페이지부터 배열 더해줌 (기존 데이터 + 새로 불러온 데이터)
 
 ### 게시물 생성, 수정, 삭제하는 경우
 - 게시물 생성, 수정, 삭제 시 메인페이지로 이동
@@ -138,5 +140,39 @@ dispatch(addPostDB(id, formData)).then(() => navigate("/"));
 ```
 
 ## 2. 게시글 작성, 수정
+
+### 이미지 미리보기
+
+```javascript
+// src/pages/PostNewEdit.js
+...
+
+const onChangeFile = (event) => {
+  const {
+    target: { files },
+  } = event;
+  const file = files[0];
+
+  // 파일 선택 취소한 경우 기존 미리보기 삭제
+  if (!file) {
+    setPreview(null);
+    return false;
+  }
+
+  // FileReader 객체 생성
+  const reader = new FileReader();
+
+  // preview에 base64 방식으로 인코딩된 데이터 저장
+  reader.onloadend = (finishedEvent) => {
+    const {
+      currentTarget: { result },
+    } = finishedEvent;
+    setPreview(result);
+  };
+  reader.readAsDataURL(file);
+};
+
+...
+```
 
 ## 3. 게시글 삭제
