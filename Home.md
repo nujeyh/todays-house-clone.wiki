@@ -98,9 +98,8 @@ export const addPostDB = (id, formData) => {
       } else {
         await apis.addPost(formData);
       }
-      dispatch(currentPage(1));
-      dispatch(reset());
-      dispatch(getPostPageDB(0));
+      dispatch(reset()); // 현재 state를 initialState로 초기화
+      dispatch(currentPage(0)); // currentPage 0으로 초기화
     } catch (error) {
       window.alert("게시물 등록 중에 오류가 발생했습니다.");
       console.log(error);
@@ -134,6 +133,7 @@ export const addPostDB = (id, formData) => {
 
 ...
 
+// redux에서 데이터 모두 처리된 후 페이지 이동
 dispatch(addPostDB(id, formData)).then(() => navigate("/"));
 
 ...
