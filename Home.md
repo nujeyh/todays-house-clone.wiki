@@ -175,4 +175,93 @@ const onChangeFile = (event) => {
 ...
 ```
 
+```javascript
+// src/pages/PostNewEdit.js
+...
+
+  const { id } = useParams();
+
+  let post = useSelector((state) => state.post.postOne);
+  // id가 없는 경우(새로 작성하는 경우) 이전 값을 가져오지 않도록 한다.
+  if (!id) post = null;
+
+...
+  
+  // 수정으로 진입한다면 해당 게시물의 데이터를 보여준다.
+  const sizeRef = useRef(post?.size);
+  const typeRef = useRef(post?.type);
+  const styleRef = useRef(post?.style);
+  const areaRef = useRef(post?.area);
+  const fileRef = useRef();
+  const contentRef = useRef(post?.content);
+
+  const onSubmit = (event) => {
+    event.preventDefault();
+
+    if (!preview || areaRef.current.value === "-1") {
+      window.alert("사진과 공간은 필수 항목입니다.");
+      return false;
+    }
+
+    // 서버에 전송할 FromData 객체 만들기
+    const formData = new FormData(event.target);
+    // option을 선택하지 않았으면 default 값 추가
+    if (sizeRef.current.value === "평수") formData.append("size", "평수");
+    if (typeRef.current.value === "주거형태")
+      formData.append("type", "주거형태");
+    if (styleRef.current.value === "스타일") formData.append("style", "스타일");
+
+    dispatch(addPostDB(id, formData)).then(() => navigate("/")); 
+  };
+```
+
+```javascript
+// src/redux/modules/post.js
+...
+
+export const addPostDB = (id, formData) => {
+  return async function (dispatch) {
+    try {
+      if (id) { // id 가 존재하면 PUT 요청
+        await apis.editPost(id, formData);
+      } else { // id 가 존재하지않으면 POST 요청
+        await apis.addPost(formData);
+      }
+...
+```
 ## 3. 게시글 삭제
+
+```javascript
+// src/pages/Detail.js
+...
+
+  const onClickDelete = () => {
+    const yes = window.confirm("정말로 삭제하시겠습니까?");
+    if (yes) {
+      dispatch(deletePostDB(params.id)).then(() => navigate("/"));
+    }
+  };
+
+...
+```
+
+```javascript
+// src/redux/modules/post.js
+...
+
+export const deletePostDB = (id) => {
+  return async function (dispatch) {
+    try {
+      await apis.deletePost(id);
+
+      dispatch(currentPage(0));
+      dispatch(reset());
+    } catch (error) {
+      alert("게시물 삭제 중에 오류가 발생했습니다.");
+      console.log(error);
+    }
+  };
+};
+
+...
+```
