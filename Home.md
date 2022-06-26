@@ -175,6 +175,8 @@ const onChangeFile = (event) => {
 ...
 ```
 
+### 게시물 작성, 수정
+
 ```javascript
 // src/pages/PostNewEdit.js
 ...
